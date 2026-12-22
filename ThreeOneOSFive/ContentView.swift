@@ -42,7 +42,7 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color(red: 0.96, green: 0.96, blue: 0.97), Color(red: 0.92, green: 0.93, blue: 0.96)],
+                colors: [Color(red: 0.97, green: 0.97, blue: 0.96), Color(red: 0.94, green: 0.94, blue: 0.93)],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -129,21 +129,28 @@ struct ContentView: View {
     private var heroCard: some View {
         VStack(spacing: 14) {
             HStack(spacing: 14) {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(red: 0.14, green: 0.18, blue: 0.55), Color(red: 0.32, green: 0.22, blue: 0.65)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
+                if let logoPath = Bundle.main.path(forResource: "MenuLogo", ofType: "jpg"),
+                   let uiImg = UIImage(contentsOfFile: logoPath) {
+                    Image(uiImage: uiImg)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 68, height: 68)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(Color.black.opacity(0.08), lineWidth: 1)
                         )
-                    )
-                    .frame(width: 68, height: 68)
-                    .overlay(
-                        Image(systemName: "bolt.shield.fill")
-                            .font(.system(size: 30))
-                            .foregroundColor(.white)
-                    )
-                    .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
+                        .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
+                } else {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Color.indigo.opacity(0.15))
+                        .frame(width: 68, height: 68)
+                        .overlay(
+                            Image(systemName: "bolt.shield.fill")
+                                .font(.system(size: 28))
+                                .foregroundColor(.indigo)
+                        )
+                }
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Hiếu Gamer")
@@ -161,13 +168,13 @@ struct ContentView: View {
 
                 HStack(spacing: 5) {
                     Circle()
-                        .fill(appState.exploitStatus.isFailed ? Color.red : Color.green)
+                        .fill(appState.exploitStatus.isFailed ? Color.red : Color(red: 0.14, green: 0.68, blue: 0.38))
                         .frame(width: 7, height: 7)
                     Text(statusBadgeText)
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(appState.exploitStatus.isFailed ? .red : Color(red: 0.08, green: 0.55, blue: 0.30))
                 }
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 11)
                 .padding(.vertical, 6)
                 .background(
                     (appState.exploitStatus.isFailed ? Color.red : Color.green).opacity(0.14),
@@ -191,7 +198,7 @@ struct ContentView: View {
 
                 if !appliedIDs.isEmpty {
                     Label(
-                        isVietnamese ? "Đã inject (\(appliedIDs.count))" : "Injected (\(appliedIDs.count))",
+                        isVietnamese ? "Đã inject" : "Injected",
                         systemImage: "checkmark.seal.fill"
                     )
                     .font(.system(size: 12, weight: .bold))
@@ -239,6 +246,7 @@ struct ContentView: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
                     .background(Color.black.opacity(0.05), in: Capsule())
+                    .overlay(Capsule().stroke(Color.black.opacity(0.08), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -260,10 +268,10 @@ struct ContentView: View {
                                 .font(.system(size: 13, weight: .bold, design: .monospaced))
                                 .foregroundColor(.primary)
                                 .frame(width: 42, height: 42)
-                                .background(Color.black.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .background(Color.black.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .stroke(Color.black.opacity(0.12), lineWidth: 1)
+                                        .stroke(Color.black.opacity(0.18), lineWidth: 1)
                                 )
 
                             VStack(alignment: .leading, spacing: 3) {
@@ -294,12 +302,12 @@ struct ContentView: View {
                         }
                         .padding(12)
                         .background(
-                            isSelected ? Color(red: 0.94, green: 0.95, blue: 0.99) : Color.white,
+                            Color.white.opacity(0.95),
                             in: RoundedRectangle(cornerRadius: 16, style: .continuous)
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(isSelected ? Color(red: 0.16, green: 0.20, blue: 0.55).opacity(0.6) : Color.black.opacity(0.08), lineWidth: 1.2)
+                                .stroke(isSelected ? Color.black.opacity(0.28) : Color.black.opacity(0.08), lineWidth: 1.1)
                         )
                     }
                     .buttonStyle(.plain)
@@ -326,13 +334,13 @@ struct ContentView: View {
                 .padding(.vertical, 15)
                 .background(
                     LinearGradient(
-                        colors: [Color(red: 0.12, green: 0.15, blue: 0.52), Color(red: 0.08, green: 0.10, blue: 0.22)],
+                        colors: [Color(red: 0.12, green: 0.15, blue: 0.52), Color(red: 0.12, green: 0.13, blue: 0.22)],
                         startPoint: .leading,
                         endPoint: .trailing
                     ),
-                    in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    in: Capsule()
                 )
-                .shadow(color: Color(red: 0.10, green: 0.13, blue: 0.40).opacity(0.28), radius: 10, y: 5)
+                .shadow(color: Color(red: 0.10, green: 0.13, blue: 0.40).opacity(0.25), radius: 10, y: 5)
             }
             .buttonStyle(.plain)
             .disabled(isWorking || selectedIDs.isEmpty)
@@ -349,7 +357,7 @@ struct ContentView: View {
                 .foregroundColor(Color(red: 0.78, green: 0.20, blue: 0.20))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 15)
-                .background(Color(red: 0.96, green: 0.87, blue: 0.87), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(Color(red: 0.96, green: 0.88, blue: 0.87), in: Capsule())
             }
             .buttonStyle(.plain)
             .disabled(isWorking || selectedIDs.isEmpty)
@@ -377,6 +385,7 @@ struct ContentView: View {
                 .font(.system(size: 12, weight: .bold, design: .monospaced))
                 .frame(width: 30, height: 30)
                 .background(Color.black.opacity(0.05), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.black.opacity(0.08), lineWidth: 1))
             Text(text)
                 .font(.system(size: 13.5, weight: .medium))
                 .foregroundColor(.secondary)
