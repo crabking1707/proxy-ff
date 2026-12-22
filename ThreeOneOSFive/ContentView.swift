@@ -31,6 +31,9 @@ struct ContentView: View {
     @State private var resultMessage = ""
     @State private var showResultAlert = false
 
+    private let textMain = Color(red: 0.08, green: 0.09, blue: 0.12)
+    private let textSub = Color(red: 0.36, green: 0.39, blue: 0.45)
+
     private var isVietnamese: Bool {
         languageCode == AppLanguage.vietnamese.rawValue
     }
@@ -68,14 +71,15 @@ struct ContentView: View {
                         .scaleEffect(1.2)
                     Text(progressMessage)
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.primary)
+                        .foregroundColor(textMain)
                         .multilineTextAlignment(.center)
                 }
                 .padding(22)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(Color.white.opacity(0.95), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .shadow(color: .black.opacity(0.15), radius: 18, y: 8)
             }
         }
+        .preferredColorScheme(.light)
         .onAppear {
             refreshAppliedStates()
         }
@@ -94,16 +98,17 @@ struct ContentView: View {
                 Text("v2.0")
                     .font(.system(size: 13, weight: .bold, design: .monospaced))
             }
+            .foregroundColor(textMain)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .background(Color.white.opacity(0.85), in: Capsule())
-            .overlay(Capsule().stroke(Color.black.opacity(0.08), lineWidth: 1))
+            .background(Color.white.opacity(0.92), in: Capsule())
+            .overlay(Capsule().stroke(Color.black.opacity(0.10), lineWidth: 1))
 
             Spacer()
 
             Text("Hiếu Gamer")
                 .font(.system(size: 19, weight: .bold))
-                .foregroundColor(.primary)
+                .foregroundColor(textMain)
 
             Spacer()
 
@@ -116,11 +121,11 @@ struct ContentView: View {
                     Text(isVietnamese ? "Tiếng Việt" : "English")
                         .font(.system(size: 13, weight: .semibold))
                 }
-                .foregroundColor(.primary)
+                .foregroundColor(textMain)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .background(Color.white.opacity(0.85), in: Capsule())
-                .overlay(Capsule().stroke(Color.black.opacity(0.08), lineWidth: 1))
+                .background(Color.white.opacity(0.92), in: Capsule())
+                .overlay(Capsule().stroke(Color.black.opacity(0.10), lineWidth: 1))
             }
             .buttonStyle(.plain)
         }
@@ -155,13 +160,14 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Hiếu Gamer")
                         .font(.system(size: 20, weight: .bold))
+                        .foregroundColor(textMain)
                     Text(isVietnamese ? "Ứng dụng được phát triển bởi Hiếu Gamer" : "Developed by Hiếu Gamer")
                         .font(.system(size: 12.5, weight: .medium))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(textSub)
                         .lineLimit(2)
                     Text("com.dts.freefireth")
                         .font(.system(size: 11.5, design: .monospaced))
-                        .foregroundColor(.secondary.opacity(0.8))
+                        .foregroundColor(textSub)
                 }
 
                 Spacer(minLength: 4)
@@ -187,11 +193,11 @@ struct ContentView: View {
             HStack(spacing: 12) {
                 Label("iOS \(AppInfo.osVersion)", systemImage: "iphone")
                     .font(.system(size: 12, weight: .medium, design: .monospaced))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(textSub)
 
                 Label(AppInfo.machineName, systemImage: "cpu")
                     .font(.system(size: 12, weight: .medium, design: .monospaced))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(textSub)
                     .lineLimit(1)
 
                 Spacer()
@@ -210,7 +216,7 @@ struct ContentView: View {
             }
         }
         .padding(16)
-        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .shadow(color: .black.opacity(0.06), radius: 14, y: 5)
     }
 
@@ -220,9 +226,10 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(isVietnamese ? "Mục tiêu" : "Targets")
                         .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(textMain)
                     Text(isVietnamese ? "Đã chọn \(selectedIDs.count) / \(EmbeddedFFPatch.all.count)" : "Selected \(selectedIDs.count) / \(EmbeddedFFPatch.all.count)")
                         .font(.system(size: 12.5, weight: .medium))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(textSub)
                 }
 
                 Spacer()
@@ -242,11 +249,11 @@ struct ContentView: View {
                              : (isVietnamese ? "Chọn tất cả" : "Select All"))
                             .font(.system(size: 12.5, weight: .semibold))
                     }
-                    .foregroundColor(.primary)
+                    .foregroundColor(textMain)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
-                    .background(Color.black.opacity(0.05), in: Capsule())
-                    .overlay(Capsule().stroke(Color.black.opacity(0.08), lineWidth: 1))
+                    .background(Color.black.opacity(0.06), in: Capsule())
+                    .overlay(Capsule().stroke(Color.black.opacity(0.10), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -266,9 +273,9 @@ struct ContentView: View {
                         HStack(spacing: 12) {
                             Text(item.badge)
                                 .font(.system(size: 13, weight: .bold, design: .monospaced))
-                                .foregroundColor(.primary)
+                                .foregroundColor(textMain)
                                 .frame(width: 42, height: 42)
-                                .background(Color.black.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .background(Color.black.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                                         .stroke(Color.black.opacity(0.18), lineWidth: 1)
@@ -278,7 +285,7 @@ struct ContentView: View {
                                 HStack(spacing: 6) {
                                     Text(item.displayName)
                                         .font(.system(size: 14.5, weight: .bold))
-                                        .foregroundColor(.primary)
+                                        .foregroundColor(textMain)
                                         .lineLimit(1)
                                     if isApplied {
                                         Text(isVietnamese ? "Đã inject" : "Active")
@@ -291,23 +298,23 @@ struct ContentView: View {
                                 }
                                 Text(item.bundleID)
                                     .font(.system(size: 12, design: .monospaced))
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(textSub)
                             }
 
                             Spacer()
 
                             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                                 .font(.system(size: 22))
-                                .foregroundColor(isSelected ? Color(red: 0.13, green: 0.16, blue: 0.45) : .secondary.opacity(0.45))
+                                .foregroundColor(isSelected ? Color(red: 0.13, green: 0.16, blue: 0.45) : Color.black.opacity(0.22))
                         }
                         .padding(12)
                         .background(
-                            Color.white.opacity(0.95),
+                            Color.white,
                             in: RoundedRectangle(cornerRadius: 16, style: .continuous)
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(isSelected ? Color.black.opacity(0.28) : Color.black.opacity(0.08), lineWidth: 1.1)
+                                .stroke(isSelected ? Color.black.opacity(0.32) : Color.black.opacity(0.10), lineWidth: 1.1)
                         )
                     }
                     .buttonStyle(.plain)
@@ -315,7 +322,7 @@ struct ContentView: View {
             }
         }
         .padding(16)
-        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .shadow(color: .black.opacity(0.06), radius: 14, y: 5)
     }
 
@@ -369,13 +376,14 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(isVietnamese ? "Thông tin" : "Information")
                 .font(.system(size: 16, weight: .bold))
+                .foregroundColor(textMain)
 
             infoRow(step: "01", text: "KÊNH THÔNG BÁO: @invincibles_02")
             infoRow(step: "02", text: "NHÓM CHAT: @invincibles_01")
             infoRow(step: "03", text: "ADMIN: @hieugamer")
         }
         .padding(16)
-        .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .shadow(color: .black.opacity(0.06), radius: 14, y: 5)
     }
 
@@ -383,12 +391,13 @@ struct ContentView: View {
         HStack(spacing: 12) {
             Text(step)
                 .font(.system(size: 12, weight: .bold, design: .monospaced))
+                .foregroundColor(textMain)
                 .frame(width: 30, height: 30)
-                .background(Color.black.opacity(0.05), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.black.opacity(0.08), lineWidth: 1))
+                .background(Color.black.opacity(0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.black.opacity(0.10), lineWidth: 1))
             Text(text)
                 .font(.system(size: 13.5, weight: .medium))
-                .foregroundColor(.secondary)
+                .foregroundColor(textSub)
             Spacer()
         }
     }
