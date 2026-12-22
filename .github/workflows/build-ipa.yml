@@ -1,0 +1,58 @@
+name: Build HieuGamer FF v2.0 IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build unsigned iOS app (Hard-link KeyGate.dylib)
+        run: |
+          DYLIB_PATH="$(pwd)/Frameworks/KeyGate.dylib"
+          if [ ! -f "$DYLIB_PATH" ]; then
+            echo "LOI: Khong tim thay Frameworks/KeyGate.dylib!"
+            exit 1
+          fi
+
+          xcodebuild -project ThreeOneOSFive.xcodeproj \
+            -scheme ThreeOneOSFive \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY="" \
+            OTHER_LDFLAGS='$(inherited) -Wl,-needed_library,'"$DYLIB_PATH"' -Wl,-rpath,@executable_path/Frameworks'
+
+      - name: Embed 5x .3105 patches, KeyGate.dylib & Verify Link
+        run: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "Found app: $APP_PATH"
+          cp -f EmbeddedPatches/*.3105 "$APP_PATH/"
+          mkdir -p "$APP_PATH/Frameworks"
+          cp -f Frameworks/KeyGate.dylib "$APP_PATH/Frameworks/"
+
+          BIN_PATH="$APP_PATH/ThreeOneOSFive"
+          echo "Checking linked dylibs in $BIN_PATH:"
+          otool -L "$BIN_PATH"
+          otool -L "$BIN_PATH" | grep -q "@rpath/KeyGate.dylib"
+
+          mkdir -p Payload
+          cp -r "$APP_PATH" Payload/
+          zip -r -9 HieuGamer_FF_v2.0.ipa Payload
+
+      - name: Upload IPA to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ff-v2.0-build-${{ github.run_number }}
+          name: Hiếu Gamer FF v2.0 (Build #${{ github.run_number }})
+          files: HieuGamer_FF_v2.0.ipa
