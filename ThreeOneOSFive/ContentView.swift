@@ -22,7 +22,7 @@ struct ContentView: View {
     @EnvironmentObject private var appState: AppState
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.vietnamese.rawValue
 
-    @State private var selectedIDs: Set<String> = [EmbeddedFFPatch.all[0].id]
+    @State private var selectedID: String? = EmbeddedFFPatch.all[0].id
     @State private var appliedIDs: Set<String> = []
     @State private var cachedProjectIDs: [String: UUID] = [:]
     @State private var isWorking = false
@@ -38,8 +38,12 @@ struct ContentView: View {
         languageCode == AppLanguage.vietnamese.rawValue
     }
 
-    private var allSelected: Bool {
-        selectedIDs.count == EmbeddedFFPatch.all.count
+    private var selectedPatch: EmbeddedFFPatch? {
+        EmbeddedFFPatch.all.first { $0.id == selectedID }
+    }
+
+    private var selectedCount: Int {
+        selectedPatch == nil ? 0 : 1
     }
 
     var body: some View {
@@ -227,48 +231,40 @@ struct ContentView: View {
                     Text(isVietnamese ? "Mục tiêu" : "Targets")
                         .font(.system(size: 16, weight: .bold))
                         .foregroundColor(textMain)
-                    Text(isVietnamese ? "Đã chọn \(selectedIDs.count) / \(EmbeddedFFPatch.all.count)" : "Selected \(selectedIDs.count) / \(EmbeddedFFPatch.all.count)")
+                    Text(isVietnamese ? "Đã chọn \(selectedCount) / 1" : "Selected \(selectedCount) / 1")
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundColor(textSub)
                 }
 
                 Spacer()
 
-                Button {
-                    if allSelected {
-                        selectedIDs.removeAll()
-                    } else {
-                        selectedIDs = Set(EmbeddedFFPatch.all.map(\.id))
+                if selectedID != nil {
+                    Button {
+                        selectedID = nil
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "xmark.circle")
+                                .font(.system(size: 12.5, weight: .semibold))
+                            Text(isVietnamese ? "Bỏ chọn" : "Clear")
+                                .font(.system(size: 12.5, weight: .semibold))
+                        }
+                        .foregroundColor(textMain)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(Color.black.opacity(0.06), in: Capsule())
+                        .overlay(Capsule().stroke(Color.black.opacity(0.10), lineWidth: 1))
                     }
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: allSelected ? "xmark.circle" : "checkmark.circle")
-                            .font(.system(size: 12.5, weight: .semibold))
-                        Text(allSelected
-                             ? (isVietnamese ? "Bỏ chọn tất cả" : "Deselect All")
-                             : (isVietnamese ? "Chọn tất cả" : "Select All"))
-                            .font(.system(size: 12.5, weight: .semibold))
-                    }
-                    .foregroundColor(textMain)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(Color.black.opacity(0.06), in: Capsule())
-                    .overlay(Capsule().stroke(Color.black.opacity(0.10), lineWidth: 1))
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
 
             VStack(spacing: 10) {
                 ForEach(EmbeddedFFPatch.all) { item in
-                    let isSelected = selectedIDs.contains(item.id)
+                    let isSelected = (selectedID == item.id)
                     let isApplied = appliedIDs.contains(item.id)
 
                     Button {
-                        if isSelected {
-                            selectedIDs.remove(item.id)
-                        } else {
-                            selectedIDs.insert(item.id)
-                        }
+                        selectedID = isSelected ? nil : item.id
                     } label: {
                         HStack(spacing: 12) {
                             Text(item.badge)
@@ -333,7 +329,7 @@ struct ContentView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "bolt.shield.fill")
-                    Text("Inject (\(selectedIDs.count))")
+                    Text("Inject (\(selectedCount))")
                         .font(.system(size: 16, weight: .bold))
                 }
                 .foregroundColor(.white)
@@ -350,15 +346,15 @@ struct ContentView: View {
                 .shadow(color: Color(red: 0.10, green: 0.13, blue: 0.40).opacity(0.25), radius: 10, y: 5)
             }
             .buttonStyle(.plain)
-            .disabled(isWorking || selectedIDs.isEmpty)
-            .opacity(selectedIDs.isEmpty ? 0.55 : 1)
+            .disabled(isWorking || selectedPatch == nil)
+            .opacity(selectedPatch == nil ? 0.55 : 1)
 
             Button {
                 runUnpatch()
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.uturn.backward.circle.fill")
-                    Text(isVietnamese ? "Hoàn tác (\(selectedIDs.count))" : "Restore (\(selectedIDs.count))")
+                    Text(isVietnamese ? "Hoàn tác (\(selectedCount))" : "Restore (\(selectedCount))")
                         .font(.system(size: 16, weight: .bold))
                 }
                 .foregroundColor(Color(red: 0.78, green: 0.20, blue: 0.20))
@@ -367,8 +363,8 @@ struct ContentView: View {
                 .background(Color(red: 0.96, green: 0.88, blue: 0.87), in: Capsule())
             }
             .buttonStyle(.plain)
-            .disabled(isWorking || selectedIDs.isEmpty)
-            .opacity(selectedIDs.isEmpty ? 0.55 : 1)
+            .disabled(isWorking || selectedPatch == nil)
+            .opacity(selectedPatch == nil ? 0.55 : 1)
         }
     }
 
@@ -455,88 +451,69 @@ struct ContentView: View {
     }
 
     private func runInject() {
-        let chosen = EmbeddedFFPatch.all.filter { selectedIDs.contains($0.id) }
-        guard !chosen.isEmpty else { return }
+        guard let item = selectedPatch else { return }
 
         isWorking = true
         progressMessage = isVietnamese ? "Đang giải mã & inject..." : "Decoding & injecting..."
 
         DispatchQueue.global(qos: .userInitiated).async {
-            var succeeded: [String] = []
-            var failed: [String] = []
-
-            for item in chosen {
-                do {
-                    let project = try loadProject(for: item)
-                    if let existing = DevicePatchService.latestReceipt(projectID: project.id) {
+            var message = ""
+            do {
+                // Tự động hoàn tác gói cũ nếu đang có gói khác được inject
+                for other in EmbeddedFFPatch.all {
+                    if let otherProject = try? loadProject(for: other),
+                       let existing = DevicePatchService.latestReceipt(projectID: otherProject.id) {
                         try DevicePatchService.restore(receipt: existing, allowChangedTargets: true)
                     }
-                    _ = try DevicePatchService.apply(project: project)
-                    succeeded.append(item.displayName)
-                } catch {
-                    failed.append("\(item.displayName): \(error)")
                 }
+
+                let project = try loadProject(for: item)
+                _ = try DevicePatchService.apply(project: project)
+                message = (self.isVietnamese ? "Thành công: " : "Success: ") + item.displayName
+            } catch {
+                message = (self.isVietnamese ? "Thất bại: " : "Failed: ") + "\(item.displayName)\n\(error)"
             }
 
             DispatchQueue.main.async {
                 self.isWorking = false
                 self.refreshAppliedStates()
                 self.resultTitle = self.isVietnamese ? "Inject hoàn tất" : "Inject Complete"
-                var lines: [String] = []
-                if !succeeded.isEmpty {
-                    lines.append((self.isVietnamese ? "Thành công: " : "Success: ") + succeeded.joined(separator: ", "))
-                }
-                if !failed.isEmpty {
-                    lines.append((self.isVietnamese ? "Thất bại: " : "Failed: ") + failed.joined(separator: "\n"))
-                }
-                self.resultMessage = lines.joined(separator: "\n\n")
+                self.resultMessage = message
                 self.showResultAlert = true
             }
         }
     }
 
     private func runUnpatch() {
-        let chosen = EmbeddedFFPatch.all.filter { selectedIDs.contains($0.id) }
-        guard !chosen.isEmpty else { return }
+        guard let item = selectedPatch else { return }
 
         isWorking = true
         progressMessage = isVietnamese ? "Đang hoàn tác file gốc..." : "Restoring original files..."
 
         DispatchQueue.global(qos: .userInitiated).async {
-            var restored: [String] = []
-            var skipped: [String] = []
-
-            for item in chosen {
-                do {
-                    let projectID: UUID
-                    if let cached = cachedProjectIDs[item.id] {
-                        projectID = cached
-                    } else {
-                        projectID = try loadProject(for: item).id
-                    }
-                    if let receipt = DevicePatchService.latestReceipt(projectID: projectID) {
-                        try DevicePatchService.restore(receipt: receipt, allowChangedTargets: true)
-                        restored.append(item.displayName)
-                    } else {
-                        skipped.append(item.displayName)
-                    }
-                } catch {
-                    skipped.append("\(item.displayName) (\(error))")
+            var message = ""
+            do {
+                let projectID: UUID
+                if let cached = cachedProjectIDs[item.id] {
+                    projectID = cached
+                } else {
+                    projectID = try loadProject(for: item).id
                 }
+                if let receipt = DevicePatchService.latestReceipt(projectID: projectID) {
+                    try DevicePatchService.restore(receipt: receipt, allowChangedTargets: true)
+                    message = (self.isVietnamese ? "Đã gỡ: " : "Restored: ") + item.displayName
+                } else {
+                    message = (self.isVietnamese ? "Chưa inject: " : "Not active: ") + item.displayName
+                }
+            } catch {
+                message = (self.isVietnamese ? "Lỗi hoàn tác: " : "Restore error: ") + "\(item.displayName) (\(error))"
             }
 
             DispatchQueue.main.async {
                 self.isWorking = false
                 self.refreshAppliedStates()
                 self.resultTitle = self.isVietnamese ? "Hoàn tác hoàn tất" : "Restore Complete"
-                var lines: [String] = []
-                if !restored.isEmpty {
-                    lines.append((self.isVietnamese ? "Đã gỡ: " : "Restored: ") + restored.joined(separator: ", "))
-                }
-                if !skipped.isEmpty {
-                    lines.append((self.isVietnamese ? "Chưa inject / bỏ qua: " : "Not active: ") + skipped.joined(separator: ", "))
-                }
-                self.resultMessage = lines.joined(separator: "\n\n")
+                self.resultMessage = message
                 self.showResultAlert = true
             }
         }
