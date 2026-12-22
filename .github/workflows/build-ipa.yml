@@ -33,10 +33,9 @@ jobs:
           fi
 
           xcodebuild -project ThreeOneOSFive.xcodeproj \
-            -scheme ThreeOneOSFive \
+            -target 3105 \
             -configuration Release \
             -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -46,13 +45,19 @@ jobs:
       - name: Embed 5x .3105 patches, MenuLogo, KeyGate.dylib & Verify Link
         run: |
           APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "LOI: Khong tim thay file .app sau khi build!"
+            exit 1
+          fi
           echo "Found app: $APP_PATH"
+
           cp -f EmbeddedPatches/*.3105 "$APP_PATH/"
           cp -f EmbeddedPatches/MenuLogo.jpg "$APP_PATH/"
           mkdir -p "$APP_PATH/Frameworks"
           cp -f Frameworks/KeyGate.dylib "$APP_PATH/Frameworks/"
 
-          BIN_PATH="$APP_PATH/ThreeOneOSFive"
+          BIN_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP_PATH/Info.plist")
+          BIN_PATH="$APP_PATH/$BIN_NAME"
           echo "Checking linked dylibs in $BIN_PATH:"
           otool -L "$BIN_PATH"
           otool -L "$BIN_PATH" | grep -q "@rpath/KeyGate.dylib"
