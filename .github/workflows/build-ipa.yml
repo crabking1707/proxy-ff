@@ -36,7 +36,8 @@ jobs:
             -target 3105 \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build \
+            SYMROOT="$(pwd)/build" \
+            CONFIGURATION_BUILD_DIR="$(pwd)/build/Products" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_IDENTITY="" \
@@ -44,9 +45,10 @@ jobs:
 
       - name: Embed 5x .3105 patches, MenuLogo, KeyGate.dylib & Verify Link
         run: |
-          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          APP_PATH=$(find build/Products -maxdepth 1 -name "*.app" | head -n 1)
           if [ -z "$APP_PATH" ]; then
             echo "LOI: Khong tim thay file .app sau khi build!"
+            ls -la build/Products || true
             exit 1
           fi
           echo "Found app: $APP_PATH"
